@@ -34,6 +34,8 @@ pkgs.buildNpmPackage {
 
     # Copy tree-sitter runtime WASM from web-tree-sitter npm package
     cp node_modules/web-tree-sitter/tree-sitter.wasm public/
+
+    cp favicon.png public/
   '';
 
   # Use vite to build the production bundle

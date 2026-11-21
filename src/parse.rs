@@ -1,12 +1,5 @@
 use nom::{
-    AsChar, IResult, Input, Offset, Parser,
-    branch::alt,
-    bytes::complete::{tag, take_till},
-    character::complete::{char, space0, space1},
-    combinator::{opt, recognize},
-    error::{ErrorKind, ParseError},
-    multi::{separated_list0, separated_list1},
-    sequence::{delimited, pair, preceded, terminated},
+    AsChar, IResult, Input, Offset, Parser, branch::alt, bytes::complete::{tag, take_till}, character::complete::{char, newline, space0, space1}, combinator::{opt, recognize}, error::{ErrorKind, ParseError}, multi::{fold_many1, many1, separated_list0, separated_list1}, sequence::{delimited, pair, preceded, terminated},
 };
 
 use nom_locate::LocatedSpan;
@@ -17,10 +10,24 @@ pub type Span<'a> = LocatedSpan<&'a str, &'a str>;
 pub fn parse_comment<'a, E: ParseError<Span<'a>>>(
     input: Span<'a>,
 ) -> IResult<Span<'a>, Span<'a>, E> {
+    if parse_doc_comment::<E>(input).is_ok() {
+        return Err(nom::Err::Error(ParseError::from_error_kind(input, ErrorKind::Satisfy))) // TODO Satisfy is probably not supposed to be used here
+    }
     recognize(preceded(
         space0,
         (tag("//"), take_till(|c: char| c.is_newline())),
     ))
+    .parse(input)
+}
+
+/// Parse a documentation comment
+pub fn parse_doc_comment<'a, E: ParseError<Span<'a>>>(
+    input: Span<'a>,
+) -> IResult<Span<'a>, String, E> {
+    fold_many1((
+        space0::<Span<'a> ,_>,
+        tag("///"), space0, take_till(|c: char| c.is_newline()), newline),
+        String::new, |acc, (_, _, _, doc, _)| acc + &doc + "\n")
     .parse(input)
 }
 

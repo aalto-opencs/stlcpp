@@ -22,6 +22,7 @@ pub mod util;
 #[non_exhaustive]
 #[derive(Debug, Clone, PartialEq)]
 pub enum Term {
+    /// TODO constant to refer to a name in the environment
     /// A variable term, represented by a string.
     Var(String),
     /// An abstraction (lambda function) with a variable and a body term.
@@ -337,7 +338,7 @@ impl Token<'_, Desugared> {
         aliases: &HashMap<String, NamedType>,
     ) -> Result<Term, TypeError<'static>> {
         Ok(match self {
-            Token::Var(v) => Term::Var(v),
+            Token::Var(v) => Term::Var(v), 
             Token::Abs { var, ty, body } => Term::Abs {
                 var,
                 ty: ty

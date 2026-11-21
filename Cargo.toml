@@ -8,6 +8,10 @@ license = "MIT"
 name = "stlcpp"
 path = "bin/main.rs"
 
+[[bin]]
+name = "gendoc"
+path = "bin/gendoc.rs"
+
 [lib]
 path = "src/lib.rs"
 crate-type = ["cdylib", "rlib"]

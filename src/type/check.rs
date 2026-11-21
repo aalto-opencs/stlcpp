@@ -120,6 +120,8 @@ impl<'a> SpannedToken<'a, Desugared> {
     ///
     /// In the [`Term::App`] branch of the match block (i.e. appl rule), two types need to be compared for "equality".
     ///
+    /// TODO this might be outdated with De Bruijn types
+    /// 
     /// In the `TApp` branch of the match block (i.e. appl2 rule), because ty2 may contain free variables (that are bound by the context), the substitution may lead to type variable capture.
     /// This is why the context disallows type variable shadowing.
     /// On term level, shadowing was okay, because we don't allow stepping the inner term which could lead to variable capturing substitution.
@@ -639,7 +641,7 @@ impl<'a> Declaration<'a> {
                 self.ty.position,
                 Token::Abs {
                     var: self.name.clone(),
-                    ty: self.ty.clone().into(),
+                    ty: self.ty.clone(),
                     body: Box::new(self.term.clone()),
                 },
             )))),
@@ -684,7 +686,7 @@ impl Module {
         mut ctx: HashMap<String, NamedType>,
         aliases: &HashMap<String, NamedType>,
     ) -> Result<HashMap<String, NamedType>, TypeError<'static>> {
-        for d in &self.declarations {
+        for (_doc, d) in &self.declarations {
             if ctx.contains_key(&d.name) {
                 return Err(TypeError::DuplicateDeclaration(format!(
                     "Duplicate declaration: {}",

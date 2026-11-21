@@ -1,0 +1,9 @@
+[book]
+title = "STLC++"
+authors = ["Niklas Halonen", "Luukas Pörtfors"]
+language = "en"
+
+[preprocessor.treesitter]
+command = "mdbook-treesitter"
+languages = ["stlcpp"]
+optional = true

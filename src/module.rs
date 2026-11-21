@@ -89,16 +89,18 @@ impl Import {
 
 #[derive(Clone, Default)]
 pub struct Module {
+    // TODO add module comment
     pub name: OsString,
     pub code: &'static str,
     pub imports: Vec<Import>,
+    // TODO add doc-comment support for all three types
     pub type_declarations: Vec<TypeDeclaration<'static>>,
-    pub declarations: Vec<Declaration<'static>>,
+    pub declarations: Vec<(Option<String>, Declaration<'static>)>,
     pub syntaxes: Syntaxes,
 }
 
 #[derive(Clone, Default)]
-pub struct ModuleTree(pub(crate) Module, pub(crate) Vec<ModuleTree>);
+pub struct ModuleTree(pub Module, pub Vec<ModuleTree>);
 
 impl ModuleTree {
     /// Construct a module tree node.
@@ -210,7 +212,7 @@ Hint: type aliases must be declared before they are used, and only earlier alias
         for m in &self.1 {
             env.extend(m.env()?);
         }
-        for d in &self.0.declarations {
+        for (_doc, d) in &self.0.declarations {
             let fix_term = d.term_fix();
             let term = fix_term.token.clone().to_term_ctx_with_aliases(
                 env.iter().map(|(k, _v)| k).cloned().collect(),

@@ -76,9 +76,7 @@ fn process_special(
         }
         ":alias" => {
             let env = module_tree.type_alias_env()?;
-            let width = env
-                .iter()
-                .map(|(name, _)| name)
+            let width = env.keys()
                 .map(String::len)
                 .max()
                 .unwrap_or_default()

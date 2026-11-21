@@ -3,3 +3,4 @@
 .direnv
 playground/pkg
 .env
+/docs/book
