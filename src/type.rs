@@ -11,6 +11,7 @@ use crate::{
     r#type::{display::Name, named_type::NamedType, tokens::SpannedToken},
 };
 
+// FIXME: this type is too big
 #[derive(Debug, Clone)]
 pub enum TypeError<'a> {
     UndefinedVariable(String),

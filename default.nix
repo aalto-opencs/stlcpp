@@ -37,8 +37,8 @@ let
 
     nativeBuildInputs = [
       pkgs-tree-sitter.tree-sitter
-      pkgs.nodejs  # Required by tree-sitter generate
-      pkgs.emscripten  # Required for WASM build
+      pkgs.nodejs # Required by tree-sitter generate
+      pkgs.emscripten # Required for WASM build
     ];
 
     buildPhase = ''
@@ -54,6 +54,31 @@ let
       cp queries/highlights.scm $out/
     '';
   };
+
+  tree-sitter-stlcpp = pkgs.stdenv.mkDerivation {
+    name = "tree-sitter-stlcpp";
+    version = "0.0.1";
+    src = tree-sitter-stlcpp-src;
+
+    nativeBuildInputs = [
+      pkgs-tree-sitter.tree-sitter
+      pkgs.nodejs # Required by tree-sitter generate
+    ];
+
+    XDG_CACHE_HOME = "/tmp";
+
+    buildPhase = ''
+      # Generate parser with tree-sitter 0.22.6 (ABI v14)
+      tree-sitter generate
+      tree-sitter build
+    '';
+
+    installPhase = ''
+      mkdir -p $out
+      cp parser.so $out/stlcpp.so
+      cp queries/highlights.scm $out/
+    '';
+  };
 in
 rec {
   packages.stlcpp = pkgs.callPackage ./stlcpp.nix { inherit craneLib; };
@@ -65,6 +90,7 @@ rec {
     CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_LINKER = "lld";
   };
   packages.tree-sitter-stlcpp-wasm = tree-sitter-stlcpp-wasm;
+  packages.tree-sitter-stlcpp = tree-sitter-stlcpp;
   packages.playground = pkgs.callPackage ./playground.nix {
     inherit (packages) stlcpp-wasm tree-sitter-stlcpp-wasm;
   };
@@ -72,7 +98,9 @@ rec {
   packages.run-playground = pkgs.writeShellScriptBin "run-playground" ''
     echo "Serving STLC++ playground..."
     echo "Open http://localhost:8000 in your browser"
-    ${pkgs.python3}/bin/python3 -m http.server 8000 -d ${packages.playground.overrideAttrs { VITE_BASE_PATH = "/"; }}
+    ${pkgs.python3}/bin/python3 -m http.server 8000 -d ${
+      packages.playground.overrideAttrs { VITE_BASE_PATH = "/"; }
+    }
   '';
 
   package = packages.stlcpp;
@@ -86,8 +114,15 @@ rec {
       pkgs.nodejs
 
       pkgs.tree-sitter
+      pkgs.mdbook
     ];
     CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_LINKER = "lld";
+  };
+
+  mdbook-treesitter = pkgs.callPackage ./mdbook-treesitter.nix {};
+
+  docs = pkgs.callPackage ./docs { inherit mdbook-treesitter tree-sitter-stlcpp; 
+    gendoc = packages.stlcpp.override { cargoExtraArgs = "--bin gendoc"; };
   };
 
   tests.default = import ./test.nix {

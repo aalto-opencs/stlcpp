@@ -14,7 +14,7 @@ use nom::{
     sequence::delimited,
 };
 use nom_language::error::VerboseError;
-use nom_locate::position;
+use nom_locate::{LocatedSpan, position};
 
 use crate::{
     errors::Error,
@@ -213,13 +213,13 @@ pub fn parse_module(
             break;
         }
 
-        let (rest, res) = alt((
+        let (rest, (doc, res)) = (opt(parse_doc_comment), alt((
             parse_import.map(Block::Import),
             (|input| parse_infix(&combined_syntaxes, input)).map(Block::Infix),
             (|input| parse_prefix(&combined_syntaxes, input)).map(Block::Prefix),
             (|input| parse_declaration(&combined_syntaxes, input)).map(Block::Declaration),
             parse_type_declaration.map(Block::TypeDeclaration),
-        ))
+        )))
         .parse(input)?; // TODO Instead of breaking here, we could collect parsing errors, go to next declaration and return partial result
         input = rest;
 
@@ -235,11 +235,11 @@ pub fn parse_module(
             }
             Block::Declaration((name, ty, term)) => {
                 let desugared = term.desugar(&combined_syntaxes)?;
-                declarations.push(Declaration {
+                declarations.push((doc.map(|l| l.to_string()), Declaration {
                     name,
                     ty,
                     term: desugared,
-                });
+                }));
             }
             Block::Infix(infix) => {
                 syntaxes.infix.push(infix.clone());
