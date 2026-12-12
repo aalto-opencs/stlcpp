@@ -14,6 +14,8 @@ let
     fenix.targets.wasm32-unknown-unknown.stable.rust-std
   ];
   craneLib = (import sources.crane { inherit pkgs; }).overrideToolchain toolchain;
+  # The CLI must use the same schema as the wasm-bindgen crate pinned in Cargo.toml.
+  wasm-bindgen-cli = pkgs.wasm-bindgen-cli_0_2_100;
 
   # Use older nixpkgs for tree-sitter 0.22.6 (generates ABI v14 compatible with web-tree-sitter 0.24.7)
   pkgs-tree-sitter = import (builtins.fetchTarball {
@@ -93,6 +95,7 @@ rec {
   packages.tree-sitter-stlcpp = tree-sitter-stlcpp;
   packages.playground = pkgs.callPackage ./playground.nix {
     inherit (packages) stlcpp-wasm tree-sitter-stlcpp-wasm;
+    inherit wasm-bindgen-cli;
   };
 
   packages.run-playground = pkgs.writeShellScriptBin "run-playground" ''
@@ -110,7 +113,7 @@ rec {
       pkgs.cargo-watch
       pkgs.wasm-pack
       pkgs.llvmPackages.bintools
-      pkgs.wasm-bindgen-cli
+      wasm-bindgen-cli
       pkgs.nodejs
 
       pkgs.tree-sitter
