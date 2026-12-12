@@ -2,6 +2,7 @@
   pkgs,
   stlcpp-wasm,
   tree-sitter-stlcpp-wasm,
+  wasm-bindgen-cli,
   ...
 }:
 
@@ -11,10 +12,10 @@ pkgs.buildNpmPackage {
 
   src = ./playground;
 
-  npmDepsHash = "sha256-Z2ZS9LeJCfpeHwCLj0Xk7iihUX4QKR1VUI0oLsYtNTM=";
+  npmDepsHash = "sha256-HnbC51/EC0I7a2rCGliBwa9+Bzdk8fGP9o/uq47stko=";
 
   nativeBuildInputs = [
-    pkgs.wasm-bindgen-cli
+    wasm-bindgen-cli
     pkgs.nodejs
   ];
 
